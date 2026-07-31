@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>好きからはじまる健康スタイル診断</title>
+  <style>
+    :root {
+      --rohto-blue: #005bac;
+      --rohto-blue-dark: #004785;
+      --rohto-blue-soft: #eaf3fb;
+      --rohto-sky: #f6fbff;
+      --rohto-green: #4fa37b;
+      --rohto-mint: #edf8f3;
+      --rohto-coral: #f7f1eb;
+      --text: #1f2a37;
+      --muted: #5f6b79;
+      --line: #dbe6f0;
+      --card: #ffffff;
+      --shadow: 0 18px 42px rgba(0, 56, 104, 0.10);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(0, 91, 172, 0.10), transparent 24%),
+        radial-gradient(circle at 88% 20%, rgba(79, 163, 123, 0.12), transparent 22%),
+        linear-gradient(180deg, #ffffff 0%, #f4f9fd 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .phone {
+      width: 390px;
+      max-width: 100%;
+      min-height: 720px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid rgba(219, 230, 240, 0.95);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+    .topbar {
+      height: 46px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(90deg, var(--rohto-blue), #0a6dc6);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+    .topbar span {
+      position: relative;
+      padding-left: 18px;
+    }
+    .topbar span::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      transform: translateY(-50%);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+    }
+    .screen {
+      padding: 22px 22px 28px;
+      min-height: 674px;
+      display: none;
+      flex-direction: column;
+    }
+    .screen.active {
+      display: flex;
+    }
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      position: relative;
+    }
+    .badge {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--rohto-blue-soft);
+      color: var(--rohto-blue);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      border: 1px solid rgba(0,91,172,0.14);
+    }
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.25;
+    }
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.45;
+    }
+    p {
+      margin: 0;
+      line-height: 1.7;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .concept-card,
+    .result-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 10px 26px rgba(11,47,84,.06);
+    }
+    .concept-title, .section-title {
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--rohto-blue);
+    }
+    .section-title {
+      margin-top: 14px;
+    }
+    .start-btn,
+    .restart-btn {
+      border: none;
+      border-radius: 18px;
+      padding: 15px 18px;
+      background: linear-gradient(135deg, var(--rohto-blue), var(--rohto-blue-dark));
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+      margin-top: auto;
+    }
+    .progress {
+      height: 8px;
+      background: #e7eef6;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 20px;
+      border: 1px solid #dde7f1;
+    }
+    .progress-inner {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--rohto-blue), #2b87d7);
+      transition: width .25s ease;
+    }
+    .question-count {
+      color: var(--rohto-blue);
+      font-weight: 900;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .options {
+      display: grid;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .option {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: .15s;
+      text-align: left;
+    }
+    .option:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(11,47,84,.08);
+    }
+    .option-text {
+      font-size: 13px;
+      color: var(--text);
+    }
+    .letter {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+    }
+    .letter.A { background:#4fa37b; }
+    .letter.B { background:#d66f8f; }
+    .letter.C { background:#d8a53c; }
+    .letter.D { background:#5d8fc6; }
+    
+    .result-card {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .result-icon {
+      font-size: 32px;
+      text-align: center;
+    }
+    .type-label {
+      display: inline-block;
+      align-self: center;
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .result-title {
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--rohto-blue-soft);
+      font-size: 12px;
+      color: var(--rohto-blue-dark);
+      font-weight: 600;
+    }
+    .box {
+      border: 1px dashed #6ca7d9;
+      border-radius: 14px;
+      padding: 10px 14px;
+      background: var(--rohto-sky);
+      font-size: 13px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+<div class="phone">
+  <div class="topbar">
+    <span>ROHTO Longevity / Well-being</span>
+  </div>
+  
+  <section id="startScreen" class="screen active">
+    <div class="hero">
+      <div>
+        <div class="badge">HEALTH STYLE CHECK</div>
+        <h1>好きからはじまる<br>健康スタイル診断</h1>
+      </div>
+      <div class="concept-card">
+        <div class="concept-title">この診断について</div>
+        <p>あなたの「好き」や「興味」から、ぴったりの健康体験ブースを見つけます。</p>
+      </div>
+      <button class="start-btn" onclick="startQuiz()">診断をはじめる</button>
+    </div>
+  </section>
+
+  <section id="quizScreen" class="screen">
+    <div class="question-count" id="questionCount"></div>
+    <div class="progress">
+      <div class="progress-inner" id="progressInner"></div>
+    </div>
+    <h2 id="questionText"></h2>
+    <div class="options" id="options"></div>
+  </section>
+
+  <section id="resultScreen" class="screen">
+    <div class="badge">YOUR RESULT</div>
+    <div class="result-card" id="resultCard"></div>
+    <button class="restart-btn" onclick="restartQuiz()">もう一度診断する</button>
+  </section>
+</div>
+
+<script>
+const questions = [
+  {
+    q:"休日に少し時間ができたら、何をしたいですか？",
+    a:{
+      A:"自然の中を散歩したり、植物に触れてリフレッシュしたい",
+      B:"ものづくりやDIYなど、手を動かして何かを作りたい",
+      C:"料理やカフェ巡りなど、美味しいものを楽しみたい",
+      D:"家でゆっくり休んだり、ストレッチして整えたい"
+    }
+  },
+  {
+    q:"「楽しかった！」と感じるのはどんな瞬間ですか？",
+    a:{
+      A:"外の空気を感じたり、季節の変化に気づいたとき",
+      B:"自分で作ったものが完成したとき",
+      C:"美味しいものを食べたり、誰かと食事を楽しんだとき",
+      D:"体が軽くなったり、気持ちがスッキリしたとき"
+    }
+  },
+  {
+    q:"新しい趣味を始めるなら、どれに惹かれますか？",
+    a:{
+      A:"ガーデニング、散歩、ハーブ栽培",
+      B:"手づくりコスメ、クラフト、デザイン",
+      C:"料理、お菓子づくり、健康レシピ",
+      D:"ヨガ、ストレッチ、リラックス習慣"
+    }
+  },
+  {
+    q:"健康になるなら、どんな形がうれしいですか？",
+    a:{
+      A:"外に出る時間が増えて、自然と元気になれる",
+      B:"自分磨きを楽しみながら、キレイになれる",
+      C:"食事を楽しみながら、内側から整えられる",
+      D:"無理なく休みながら、心と体を整えられる"
+    }
+  },
+  {
+    q:"プレゼントでもらうなら、どれが一番うれしいですか？",
+    a:{
+      A:"外出や散歩が楽しくなるアイテム",
+      B:"自分だけの美容グッズやクラフト体験",
+      C:"美味しい食品や健康ドリンク",
+      D:"リラックスできるケアアイテム"
+    }
+  },
+  {
+    q:"最近、少し気になっていることはどれですか？",
+    a:{
+      A:"外に出る機会が少ない、自然に触れていない",
+      B:"自分に合う美容やケア方法を知りたい",
+      C:"食生活や栄養バランスを整えたい",
+      D:"疲れや睡眠、ストレスを整えたい"
+    }
+  },
+  {
+    q:"イベントで体験するなら、どれが楽しそうですか？",
+    a:{
+      A:"ハーブや植物に触れる体験",
+      B:"リップやパッケージを自分好みに作る体験",
+      C:"健康ドリンクやレシピを作る体験",
+      D:"簡単ストレッチ、睡眠チェック、目の休息体験"
+    }
+  },
+  {
+    q:"自分に合う健康習慣として、続けやすそうなのはどれですか？",
+    a:{
+      A:"まずは外に出て歩く",
+      B:"毎日のケアやものづくりを楽しむ",
+      C:"食べるものを少し工夫する",
+      D:"休む時間を大切にする"
+    }
+  }
+];
+
+const results = {
+  A:{
+    type:"OUTDOOR",
+    jp:"外で楽しむタイプ",
+    color:"#4fa37b",
+    icon:"🌿",
+    desc:"自然や外の空気に触れることで、気持ちを前向きに整えやすいタイプです。",
+    booth:"OUTDOORブース",
+    experience:["植物・ハーブ体験","散歩習慣チェック","UVカメラ体験","外出時の目と肌の守り方"],
+    box:"日焼け止め、リップケア、アイケアなど"
+  },
+  B:{
+    type:"CREATE",
+    jp:"つくって楽しむタイプ",
+    color:"#d66f8f",
+    icon:"🎨",
+    desc:"美容やクラフトを楽しみながら健康につなげるタイプです。",
+    booth:"CREATEブース",
+    experience:["手づくりリップ","パッケージデザイン","肌バリア実験","セレクトBOX作り"],
+    box:"スキンケア、リップ、ハンドケア"
+  },
+  C:{
+    type:"KITCHEN",
+    jp:"食べて整えるタイプ",
+    color:"#d8a53c",
+    icon:"🍽️",
+    desc:"食べることから健康を楽しめるタイプです。",
+    booth:"KITCHENブース",
+    experience:["健康レシピ","ハーブティー","ヘルスドリンク"],
+    box:"サプリメント、健康ドリンク"
+  },
+  D:{
+    type:"RESET",
+    jp:"無理なく整えるタイプ",
+    color:"#5d8fc6",
+    icon:"🫧",
+    desc:"心と体をゆるめることを大切にするタイプです。",
+    booth:"RESETブース",
+    experience:["ストレッチ","睡眠チェック","目の疲れチェック"],
+    box:"アイケア、リラックス商品"
+  }
+};
+
+let current = 0;
+let score = { A:0, B:0, C:0, D:0 };
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function startQuiz(){
+  current = 0;
+  score = { A:0, B:0, C:0, D:0 };
+  showScreen("quizScreen");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = questions[current];
+  document.getElementById("questionCount").textContent = `QUESTION ${current+1} / ${questions.length}`;
+  document.getElementById("progressInner").style.width = `${(current/questions.length)*100}%`;
+  document.getElementById("questionText").textContent = q.q;
+  
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+  
+  ["A","B","C","D"].forEach(letter => {
+    const button = document.createElement("button");
+    button.className = "option";
+    button.onclick = () => answer(letter);
+    button.innerHTML = `
+      <div class="letter ${letter}">${letter}</div>
+      <div class="option-text">${q.a[letter]}</div>
+    `;
+    options.appendChild(button);
+  });
+}
+
+function answer(letter){
+  score[letter]++;
+  current++;
+  if(current < questions.length){
+    renderQuestion();
+  } else {
+    document.getElementById("progressInner").style.width = "100%";
+    showResult();
+  }
+}
+
+function showResult(){
+  const order = ["A","B","C","D"];
+  let best = order[0];
+  order.forEach(k => {
+    if(score[k] > score[best]) best = k;
+  });
+  
+  const r = results[best];
+  document.getElementById("resultCard").innerHTML = `
+    <div class="result-icon">${r.icon}</div>
+    <div style="text-align:center;"><span class="type-label" style="background:${r.color};">${r.type}</span></div>
+    <div class="result-title">${r.jp}</div>
+    <p>${r.desc}</p>
+    <div class="section-title">おすすめブース</div>
+    <div class="box">${r.booth}</div>
+    <div class="section-title">体験内容</div>
+    <div class="chips">
+      ${r.experience.map(x => `<span class="chip">${x}</span>`).join("")}
+    </div>
+    <div class="section-title">ロートセレクトBOX案</div>
+    <div class="box">${r.box}</div>
+  `;
+  showScreen("resultScreen");
+}
+
+function restartQuiz(){
+  startQuiz();
+}
+</script>
+</body>
+</html>
